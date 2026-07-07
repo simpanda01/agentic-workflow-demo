@@ -40,12 +40,8 @@
             <artifactId>h2</artifactId>
             <scope>runtime</scope>
         </dependency>
-        <!-- TODO: someone added mysql but we never use it in prod -->
-        <dependency>
-            <groupId>mysql</groupId>
-            <artifactId>mysql-connector-java</artifactId>
-            <version>8.0.28</version>
-        </dependency>
+        
+        
         <!-- FIXME: jackson version conflict with spring boot parent -->
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
