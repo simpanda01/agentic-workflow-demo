@@ -89,9 +89,12 @@ public class Project {
     public String getEndDate() { return endDate; }
     public void setEndDate(String endDate) { this.endDate = endDate; }
     
-    // Utility method - calculates progress but has a division by zero bug
+    // Utility method - calculates progress 
     public double getProgress() {
-        return (double) completedTaskCount / taskCount * 100;  // FIXME: division by zero when taskCount is 0
+        if (taskCount == 0) {
+        return 0.0;
+    }
+    return (double) completedTaskCount / taskCount * 100; 
     }
     
     // BUG: This parses member string but doesn't handle empty string or whitespace
