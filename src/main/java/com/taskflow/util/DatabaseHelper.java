@@ -38,11 +38,13 @@ public class DatabaseHelper {
      * SECURITY: SQL INJECTION VULNERABILITY
      */
     public static List<Map<String, Object>> searchTasks(String keyword) throws SQLException {
-        Connection conn = getConnection();
-        // SECURITY: Direct string concatenation = SQL injection
-        String sql = "SELECT * FROM tasks WHERE title LIKE '%" + keyword + "%' OR description LIKE '%" + keyword + "%'";
-        Statement stmt = conn.createStatement();
-        ResultSet rs = stmt.executeQuery(sql);
+    Connection conn = getConnection();
+    String sql = "SELECT * FROM tasks WHERE title LIKE ? OR description LIKE ?";
+    PreparedStatement stmt = conn.prepareStatement(sql);
+    String pattern = "%" + keyword + "%";
+    stmt.setString(1, pattern);
+    stmt.setString(2, pattern);
+    ResultSet rs = stmt.executeQuery();
         
         List<Map<String, Object>> results = new ArrayList<>();
         ResultSetMetaData meta = rs.getMetaData();
