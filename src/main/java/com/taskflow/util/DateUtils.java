@@ -16,10 +16,14 @@ import java.util.concurrent.TimeUnit;
 public class DateUtils {
     
     // THREAD-SAFETY BUG: SimpleDateFormat is not thread-safe
-    private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd");
-    private static final SimpleDateFormat DATETIME_FORMAT = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-    private static final SimpleDateFormat US_FORMAT = new SimpleDateFormat("MM/dd/yyyy");
-    private static final SimpleDateFormat EU_FORMAT = new SimpleDateFormat("dd-MM-yyyy");
+    private static final ThreadLocal<SimpleDateFormat> DATE_FORMAT =
+        ThreadLocal.withInitial(() -> new SimpleDateFormat("yyyy-MM-dd"));
+private static final ThreadLocal<SimpleDateFormat> DATETIME_FORMAT =
+        ThreadLocal.withInitial(() -> new SimpleDateFormat("yyyy-MM-dd HH:mm:ss"));
+private static final ThreadLocal<SimpleDateFormat> US_FORMAT =
+        ThreadLocal.withInitial(() -> new SimpleDateFormat("MM/dd/yyyy"));
+private static final ThreadLocal<SimpleDateFormat> EU_FORMAT =
+        ThreadLocal.withInitial(() -> new SimpleDateFormat("dd-MM-yyyy"));
     
     /**
      * Parse date string - tries multiple formats
@@ -30,21 +34,20 @@ public class DateUtils {
         
         // Try different formats - order matters but is arbitrary here
         try {
-            return DATE_FORMAT.parse(dateStr);
-        } catch (ParseException e) {}
-        
-        try {
-            return US_FORMAT.parse(dateStr);
-        } catch (ParseException e) {}
-        
-        try {
-            return EU_FORMAT.parse(dateStr);
-        } catch (ParseException e) {}
-        
-        try {
-            return DATETIME_FORMAT.parse(dateStr);
-        } catch (ParseException e) {}
-        
+    return DATE_FORMAT.get().parse(dateStr);
+} catch (ParseException e) {}
+
+try {
+    return US_FORMAT.get().parse(dateStr);
+} catch (ParseException e) {}
+
+try {
+    return EU_FORMAT.get().parse(dateStr);
+} catch (ParseException e) {}
+
+try {
+    return DATETIME_FORMAT.get().parse(dateStr);
+} catch (ParseException e) {}
         // Just return null, no logging, no error
         return null;
     }
@@ -53,9 +56,9 @@ public class DateUtils {
      * Format date to string
      */
     public static String formatDate(Date date) {
-        if (date == null) return "";
-        return DATE_FORMAT.format(date); // thread-safety issue
-    }
+    if (date == null) return "";
+    return DATE_FORMAT.get().format(date);
+}
     
     /**
      * Calculate days between two dates
